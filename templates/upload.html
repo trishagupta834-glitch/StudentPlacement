@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}
+Upload Dataset
+{% endblock %}
+
+{% block content %}
+<div class="upload-page">
+    <h1>Upload Dataset</h1>
+    <form method="POST" enctype="multipart/form-data">
+        <label for="dataset-upload">Select a CSV or Excel file:</label>
+        <input id="dataset-upload" type="file" name="dataset" required>
+        <button type="submit">Upload Dataset</button>
+    </form>
+</div>
+{% endblock %}

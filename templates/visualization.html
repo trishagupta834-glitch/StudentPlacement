@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Data Visualization{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Data Visualization</h2>
+        <div class="tabs">
+            <a href="{{ url_for('summary') }}">Summary</a>
+            <a href="{{ url_for('visualization') }}" class="active">Visualization</a>
+        </div>
+    </div>
+    <div class="visualization-container">
+        <div class="visualization-card">
+            <h3>Correlation Matrix</h3>
+            <img src="data:image/png;base64,{{ correlation_graph }}" alt="Correlation Matrix">
+        </div>
+        <div class="visualization-card">
+            <h3>Bar Graph</h3>
+            <img src="data:image/png;base64,{{ bar_graph }}" alt="Branch wise student count">
+        </div>
+        <div class="visualization-card">
+            <h3>Histogram</h3>
+            <img src="data:image/png;base64,{{ histogram }}" alt="Age distribution of students">
+        </div>
+        <div class="visualization-card">
+            <h3>Pie Chart</h3>
+            <img src="data:image/png;base64,{{ pie_chart }}" alt="Branch distribution of students">
+        </div>
+        <div class="visualization-card">
+            <h3>Box Plot of Age</h3>
+            <img src="data:image/png;base64,{{ box_plot_age }}" alt="Box Plot of Age">
+        </div>
+        <div class="visualization-card">
+            <h3>CGPA Distribution</h3>
+            <img src="data:image/png;base64,{{ cgpa_histogram }}" alt="CGPA Distribution Histogram">
+        </div>
+    </div>
+</div>
+{% endblock %}

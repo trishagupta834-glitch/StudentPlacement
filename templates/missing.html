@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}
+Missing Value Handling
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h2>Missing Value Handling</h2>
+    <p>
+        Missing values are empty or unavailable values present in a dataset. Handling them can improve the quality and accuracy of your analysis and models. Select a column and a method to handle its missing values.
+    </p>
+
+    <!-- Missing Value Stats -->
+    <div class="stats-container" style="margin-bottom: 30px;">
+        <div class="stat-card">
+            <h4>Total Missing Values</h4>
+            <p class="stat-value">{{ total_missing }}</p>
+        </div>
+        <div class="stat-card">
+            <h4>Missing in Selected Column</h4>
+            <p class="stat-value" id="missing-in-column">N/A</p>
+        </div>
+    </div>
+
+    <form method="POST">
+        <div class="form-row">
+            <!-- Select Column -->
+            <div class="form-group">
+                <label for="column">Select Column</label>
+                <select name="column" id="column" required>
+                    <option value="">-- Select Column --</option>
+                    {% for column in columns %}
+                    <option value="{{ column }}" {% if selected_column == column %}selected{% endif %}>
+                        {{ column }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Select Method -->
+            <div class="form-group">
+                <label for="method">Select Method</label>
+                <select name="method" id="method" required>
+                    <option value="">-- Select Method --</option>
+                    <option value="mean" {% if selected_method == "mean" %}selected{% endif %}>Mean</option>
+                    <option value="median" {% if selected_method == "median" %}selected{% endif %}>Median</option>
+                    <option value="mode" {% if selected_method == "mode" %}selected{% endif %}>Mode</option>
+                    <option value="constant" {% if selected_method == "constant" %}selected{% endif %}>Constant Value</option>
+                    <option value="drop_row" {% if selected_method == "drop_row" %}selected{% endif %}>Drop Row</option>
+                    <option value="drop_column" {% if selected_method == "drop_column" %}selected{% endif %}>Drop Column</option>
+                </select>
+            </div>
+
+            <!-- Constant Value -->
+            <div class="form-group">
+                <label for="constant_value">Constant Value (if applicable)</label>
+                <input type="text" name="constant_value" id="constant_value" value="{{ constant_value }}" placeholder="Enter value">
+            </div>
+        </div>
+        <button type="submit" class="blue-btn">Apply</button>
+    </form>
+
+    <!-- Status -->
+    {% if status %}
+    <div class="message-card" style="margin-top: 30px;">
+        <p><strong>Status:</strong> {{ status }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Dataset Preview -->
+    {% if preview %}
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+    <h2>Dataset Preview</h2>
+    <div class="table-container">{{ preview|safe }}</div>
+    {% endif %}
+
+    {% if updated_filename and preview %}
+    <div class="save-section">
+        <p><strong>Ready to Save:</strong> {{ updated_filename }}</p>
+        <a href="{{ url_for('download_file', filename=updated_filename) }}" class="green-btn" style="text-decoration: none;">Save Dataset</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const columnSelect = document.getElementById('column');
+    const missingInColumnDisplay = document.getElementById('missing-in-column');
+    const missingCounts = JSON.parse('{{ missing_per_column | tojson | safe }}');
+
+    function updateMissingCount() {
+        const selectedColumn = columnSelect.value;
+        if (selectedColumn && missingCounts.hasOwnProperty(selectedColumn)) {
+            missingInColumnDisplay.textContent = missingCounts[selectedColumn];
+        } else {
+            missingInColumnDisplay.textContent = 'N/A';
+        }
+    }
+
+    
+    updateMissingCount();
+
+    columnSelect.addEventListener('change', updateMissingCount);
+});
+</script>
+
+{% endblock %}

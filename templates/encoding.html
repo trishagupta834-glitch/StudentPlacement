@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}
+Feature Encoding
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h2>Feature Encoding</h2>
+    <p>
+        Convert categorical features into a numerical format that machine learning models can understand. Choose a column and an encoding method. Note: One-hot encoding may add multiple new columns to your dataset.
+    </p>
+
+    <form method="POST">
+        <div class="form-row">
+            <!-- Select Column -->
+            <div class="form-group">
+                <label for="column">Select Categorical Column</label>
+                <select name="column" id="column" required>
+                    <option value="">-- Select Column --</option>
+                    {% for column in columns %}
+                    <option value="{{ column }}" {% if selected_column == column %}selected{% endif %}>
+                        {{ column }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Select Method -->
+            <div class="form-group">
+                <label for="method">Select Encoding Method</label>
+                <select name="method" id="method" required>
+                    <option value="">-- Select Method --</option>
+                    <option value="label encoding" {% if selected_method == "label encoding" %}selected{% endif %}>Label Encoding</option>
+                    <option value="one hot encoding" {% if selected_method == "one hot encoding" %}selected{% endif %}>One Hot Encoding</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="blue-btn">Apply Encoding</button>
+    </form>
+
+    <!-- Status -->
+    {% if status %}
+    <div class="message-card" style="margin-top: 30px;">
+        <p><strong>Status:</strong> {{ status }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Dataset Preview -->
+    {% if preview %}
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+    <h2>Dataset Preview</h2>
+    <div class="table-container">{{ preview|safe }}</div>
+    {% endif %}
+
+    {% if updated_filename and preview %}
+    <div class="save-section">
+        <p><strong>Ready to Save:</strong> {{ updated_filename }}</p>
+        <a href="{{ url_for('download_file', filename=updated_filename) }}" class="green-btn" style="text-decoration: none;">Save Dataset</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

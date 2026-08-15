@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card" style="text-align: center;">
+    <h1>Welcome to the Student Placement Analytics Tool</h1> 
+
+    <p style="color: #666; margin-bottom: 35px;">
+        Upload your student placement dataset to generate summaries, visualizations, and apply data scaling.
+    </p>
+
+    <div class="buttons">
+        <button class="blue-btn" onclick="window.location.href='{{ url_for('upload_csv') }}';">
+            Upload Dataset
+        </button>
+        <button class="green-btn" onclick="window.location.href='{{ url_for('summary') }}';">
+            View Summary
+        </button>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>Scaling and Normalization</h2>
+    <form method="POST">
+        <label for="method">Select Scaling Method:</label>
+        <select id="method" name="method">
+            <option value="standard">Standard Scaling</option>
+            <option value="minmax">Min-Max Scaling</option>
+            <option value="normalizer">Normalizer</option>
+        </select>
+        <input type="submit" value="Apply Scaling">
+    </form>
+</div>
+
+{% if message %}
+<p class="message">{{ message }}</p>
+{% endif %}
+
+{% if tables %}
+<div class="card">
+    <h3>First 20 Rows of Scaled Dataset{% if selected_method %} - {{ selected_method|title }}{% endif %}</h3>
+    <div class="table-container">{{ tables|safe }}</div>
+</div>
+{% endif %}
+{% endblock %}

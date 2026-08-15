@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Data Summary{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Dataset Overview</h2>
+        <div class="tabs">
+            <a href="{{ url_for('summary') }}" class="active">Summary</a>
+            <a href="{{ url_for('visualization') }}">Visualization</a>
+        </div>
+    </div>
+    <div class="stats-container">
+        <div class="stat-card">
+            <h4>Total Rows</h4>
+            <p class="stat-value">{{ total_rows }}</p>
+        </div>
+        <div class="stat-card">
+            <h4>Total Missing Values</h4>
+            <p class="stat-value">{{ total_missing }}</p>
+        </div>
+        <div class="stat-card">
+            <h4>Numeric Columns</h4>
+            <p class="stat-value">{{ numeric_cols_count }}</p>
+        </div>
+        <div class="stat-card">
+            <h4>Categorical Columns</h4>
+            <p class="stat-value">{{ categorical_cols_count }}</p>
+        </div>
+    </div>
+
+    <h2>Data Summary</h2>
+    <div class="table-container">
+        {{ summary_table|safe }}
+    </div>
+
+    <h2>First 5 Rows</h2>
+    <div class="table-container">
+        {{ head_table|safe }}
+    </div>
+</div>
+{% endblock %}
