@@ -10,6 +10,8 @@ import io
 import pandas as pd
 import seaborn as sns
 from preprocessing import load_data, handle_missing_values, scale_features, encode_features
+from logisticregression import run_logistic_regression
+from lr import linear_regression
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
@@ -387,6 +389,63 @@ def encoding():
         return render_template('encoding.html', **context)
 
     return render_template('encoding.html', **context)
+
+@app.route('/logistic-regression', methods=['GET', 'POST'])
+@app.route('/lrmodel', methods=['GET', 'POST'])
+@app.route('/logisticregression', methods=['GET', 'POST'])
+def logistic_regression():
+    df, _, error_response = get_working_df_and_path()
+    if error_response:
+        return error_response
+
+    context = {"result": None, "error": None, "new_cgpa": "8.5"}
+    try:
+        new_cgpa = request.form.get('new_cgpa', '8.5') if request.method == 'POST' else None
+        context["result"] = run_logistic_regression(df, new_cgpa)
+        if new_cgpa is not None:
+            context["new_cgpa"] = new_cgpa
+    except (TypeError, ValueError) as error:
+        context["error"] = f"Enter a valid numeric CGPA. {error}"
+
+    return render_template('logisticregression.html', **context)
+
+@app.route('/linear-regression', methods=['GET', 'POST'])
+def linear_regression_model():
+    df, _, error_response = get_working_df_and_path()
+    if error_response:
+        return error_response
+
+    context = {
+        'mae': None,
+        'mse': None,
+        'rmse': None,
+        'r2': None,
+        'm_values': {},
+        'c_value': None,
+        'predictions': None,
+        'message': None,
+        'message_type': 'info',
+    }
+
+    if request.method == 'POST':
+        required_columns = {'cgpa', 'salary_package_lpa'}
+        if not required_columns.issubset(df.columns):
+            context['message'] = "The dataset must contain 'cgpa' and 'salary_package_lpa' columns."
+            context['message_type'] = 'error'
+        else:
+            model_data = df[['cgpa', 'salary_package_lpa']].copy()
+            model_data = model_data.apply(pd.to_numeric, errors='coerce').dropna()
+            if len(model_data) < 2:
+                context['message'] = 'Not enough numeric data to train the linear regression model.'
+                context['message_type'] = 'error'
+            else:
+                metrics = linear_regression(
+                    model_data[['cgpa']], model_data['salary_package_lpa']
+                )
+                (context['mae'], context['mse'], context['rmse'], context['r2'],
+                 context['m_values'], context['c_value'], context['predictions']) = metrics
+
+    return render_template('lrmodel.html', **context)
 
 @app.route('/download/<filename>')
 def download_file(filename):

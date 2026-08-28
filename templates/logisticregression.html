@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Logistic Regression | Student Placement System{% endblock %}
+
+{% block content %}
+<div class="card">
+	<h2>Logistic Regression</h2>
+	<p>Train a placement classifier using CGPA, review its evaluation, and test a new student's CGPA.</p>
+
+	{% if error %}<p class="message">{{ error }}</p>{% endif %}
+
+	{% if result %}
+	<div class="container">
+		<div class="card">
+			<h2>Model Evaluation</h2>
+			<p><strong>Accuracy:</strong> {{ result.accuracy }}</p>
+			<p><strong>Confusion matrix:</strong></p>
+			<pre>{{ result.confusion_matrix }}</pre>
+			<p><strong>Classification report:</strong></p>
+			<pre>{{ result.report }}</pre>
+		</div>
+		<div class="card">
+			<h2>New Student Prediction</h2>
+			<form method="post">
+				<label for="new_cgpa">CGPA</label>
+				<input id="new_cgpa" name="new_cgpa" type="number" min="0" max="10" step="0.01" value="{{ new_cgpa }}" required>
+				<input type="submit" value="Predict Placement">
+			</form>
+			{% if result.prediction is defined %}
+			<p><strong>Prediction:</strong> {{ result.prediction }}</p>
+			<p><strong>Placement probability:</strong> {{ result.probability }}</p>
+			{% endif %}
+		</div>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}
